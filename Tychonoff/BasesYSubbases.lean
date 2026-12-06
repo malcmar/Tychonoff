@@ -1,6 +1,4 @@
 import Mathlib.Tactic
-import Tychonoff.Basic
-
 
 /-! # Este archivo define bases, subbases y las topologías que generan. -/
 
