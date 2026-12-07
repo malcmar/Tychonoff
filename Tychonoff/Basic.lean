@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Tu Nombre. All rights reserved.
+Copyright (c) 2026 M. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tu Nombre
+Authors: M
 -/
 
 import Mathlib.Tactic
@@ -21,7 +21,14 @@ def imagen {A B : Type*} (f : A -> B) (S : Set A) : Set B :=
 def preimagen {A B : Type*} (f : A → B) (S : Set B) : Set A := {a | f a ∈ S}
 def imagen {A B : Type*} (f : A → B) (S : Set A) : Set B := {b | ∃ (a : A), a ∈ S ∧ f a = b}
 
+/-! ## Lemas básicos. -/
 
+lemma inter_contenido {X : Type*} {A B C D : Set X} (h1 : A ⊆ B) (h2 : C ⊆ D) : A ∩ C ⊆ B ∩ D := by
+  intro x hx
+  obtain ⟨hxA,hxB⟩ := hx
+  constructor
+  · exact h1 hxA
+  · exact h2 hxB
 
 -- Este es un lema auxiliar. La preimagen de la unión es igual a la unión de las preimágenes.
 lemma union_pre {A B : Type*} (f : A -> B) (F : Set (Set B)) :

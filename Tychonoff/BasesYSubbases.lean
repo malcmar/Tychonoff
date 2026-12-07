@@ -1,4 +1,7 @@
 import Mathlib.Tactic
+import Tychonoff.Basic
+
+
 
 /-! # Este archivo define bases, subbases y las topologías que generan. -/
 
@@ -88,20 +91,16 @@ def et_generado_base_mal {X : Type*} (ℬ : Set (Set X)) (hBase : es_base ℬ) :
 
 
 
--- Este es un resultado auxiliar:
-lemma inter_contenido {X : Type*} {A B C D : Set X} (h1 : A ⊆ B) (h2 : C ⊆ D) : A ∩ C ⊆ B ∩ D := by
-  intro x hx
-  obtain ⟨hxA,hxB⟩ := hx
-  constructor
-  · exact h1 hxA
-  · exact h2 hxB
+
 
 
 /-! ### Aquí definimos la topología generada por una base en X y demostramos que en efecto
     ### es una topología.
 
-   Usamos esta definición de abierto generado por la base:
-   G es abierto sii ∀ x ∈ G, ∃ B ∈ ℬ, x ∈ B ∧ B ⊆ G
+    Usamos esta definición de abierto generado por la base:
+    G es abierto sii ∀ x ∈ G, ∃ B ∈ ℬ, x ∈ B ∧ B ⊆ G
+
+  Usamos el resultado auxiliar inter_contenido de Basic.lean
 -/
 @[instance_reducible]--Hay que poner esto para que no subraye en amarillo,pero no sé para qué sirve.
 def et_generado_base {X : Type*} (ℬ : Set (Set X)) (hBase : es_base ℬ) : TopologicalSpace X where
