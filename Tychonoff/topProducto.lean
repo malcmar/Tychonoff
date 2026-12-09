@@ -21,7 +21,7 @@ def proyᵢ (i₀ : I) : ((i : I) → X i) → X i₀ := fun f => f i₀
 -- Para cada Aᵢ abierto en el espacio X i, el conjunto de los elementos del producto cartesiano
 -- cuya coordenada i-ésima está en Aᵢ pertenece a la colección subbase_esp_prodᵢ.
 def subbase_esp_prodᵢ [espᵢ : ∀ (i : I), TopologicalSpace (X i)] (i : I) : Set (Set ((i : I) → X i))
-  := {S | ∃ (Aᵢ : Set (X i)), IsOpen Aᵢ ∧ S = preimagen (proyᵢ X i) Aᵢ}
+  := {S | ∃ (Aᵢ : Set (X i)), (espᵢ i).IsOpen Aᵢ ∧ S = preimagen (proyᵢ X i) Aᵢ}
 
 def subbase_esp_prod [∀ (i : I), TopologicalSpace (X i)] : Set (Set ((i : I) → X i)) :=
   ⋃ (i : I), subbase_esp_prodᵢ X i
@@ -64,5 +64,38 @@ def espacio_producto [∀ (i : I), TopologicalSpace (X i)] [I_nv : Nonempty I]
   : TopologicalSpace ((i : I) → X i) :=
     et_generado_subbase (subbase_esp_prod X) (es_subbase_esp_prod X)
 
+theorem proyecciones_sobreyectivas : ∀ (i : I), sobreyectiva (proyᵢ X i) := by
+  intro i₀
+  unfold sobreyectiva
+  intro xᵢ₀
+  -- Aquí necesitamos el axioma de elección!
+  -- Porque necesitamos saber que el producto cartesiano tiene algún elemento.
+  sorry
+
+
+
+-- Observar qué pasa si quitas [I_nv : Nonempty I]
+-- Hay alguna forma mejor que usar el @ en continua? Cómo hago para que Lean infiera
+-- el typeclass TopologicalSpace de (j : I) → X j sin tener que explicitarlo?
+-- Poner instance en vez de def en espacio_producto?
+theorem proyecciones_continuas [I_nv : Nonempty I] [espᵢ : ∀ (i : I), TopologicalSpace (X i)] :
+  ∀ (i : I), @continua ((j : I) → X j) (X i) (espacio_producto X) (espᵢ i) (proyᵢ X i) := by
+  intro i₀
+  unfold continua
+  intro Aᵢ₀ abierto_Aᵢ₀
+  have preimAᵢ₀_elem_subbase : (preimagen (proyᵢ X i₀) Aᵢ₀) ∈ (subbase_esp_prod X) := by
+    unfold subbase_esp_prod
+    rw [Set.mem_iUnion]
+    use i₀
+    unfold subbase_esp_prodᵢ
+    rw [Set.mem_ofPred]
+    use Aᵢ₀
+    -- El use ya nos resuelve la conjunción automáticamente.
+  -- Hay que demostrar que todo elemento de la subbase es abierto en la topología generada.
+  sorry
+
 #print Nonempty
-#check preimagen
+
+#check IsOpen
+#check TopologicalSpace.IsOpen
+#check (proyecciones_sobreyectivas)
