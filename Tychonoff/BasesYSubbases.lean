@@ -143,6 +143,16 @@ def et_generado_base {X : Type*} (ℬ : Set (Set X)) (hBase : es_base ℬ) : Top
 
 
 
+-- Los elementos de una base son abiertos en la topología que genera la base.
+theorem elem_base_abierto {X : Type*} (ℬ : Set (Set X)) (hBase : es_base ℬ) :
+  ∀ (B : Set X), B ∈ ℬ → (et_generado_base ℬ hBase).IsOpen B := by
+    intro B₀ hB
+    intro x hxB
+    -- Puedo hacer unfold aquí de alguna manera?
+    use B₀ -- Este use también resuelve automáticamente la conjunción que viene después.
+
+
+
 /-! ## SUBBASES. -/
 
 /-! ### Definimos qué es una subbase sobre un conjunto X. -/
@@ -153,22 +163,11 @@ def es_subbase {X : Type*} (𝒮 : Set (Set X)) : Prop := ∀ (x : X), ∃ S ∈
 
 def inter_fin {X : Type*} (𝒮 : Set (Set X)) : Set (Set X) :=
   {B | ∃ ℱ ⊆ 𝒮, Set.Finite ℱ ∧ ℱ.Nonempty ∧ ⋂₀ ℱ = B}
+#print Set.Nonempty --Podría definir yo mi propia versión.
 
 
 
--- Lemas auxiliares.
-lemma pertenece_unitario_sii {A : Type*} (a x : A) : x ∈ ({a} : Set A) ↔ x = a := by
-  constructor <;> intro h
-  · exact h
-  · exact h
-
-lemma union_contenida {X : Type*} {A B C : Set X} (h1 : A ⊆ C) (h2 : B ⊆ C) : A ∪ B ⊆ C := by
-  intro x hAB
-  rcases hAB with hA | hB
-  · exact h1 hA
-  · exact h2 hB
-
-
+-- Ahora usaremos algunos lemas auxilares (pertenece_unitario_sii y union_contenida).
 
 /-! ### Demostramos que la colección las intersecciones finitas de los elementos
     ### de una subbase es una base.
@@ -249,3 +248,28 @@ lemma inter_fin_base {X : Type*} (𝒮 : Set (Set X)) (hSubbase : es_subbase �
 def et_generado_subbase {X : Type*} (𝒮 : Set (Set X)) (hSubbase : es_subbase 𝒮)
   : TopologicalSpace X :=
     et_generado_base (inter_fin 𝒮) (inter_fin_base 𝒮 hSubbase)
+
+
+
+-- Por último, demostramos que todo elemento de una subbase es abierto en la topología
+-- que genera la subbase.
+theorem elem_subbase_abierto {X : Type*} (𝒮 : Set (Set X)) (hSubbase : es_subbase 𝒮)
+  : ∀ (S : Set X), S ∈ 𝒮 → (et_generado_subbase 𝒮 hSubbase).IsOpen S := by
+    intro S₀ hS₀_en_𝒮--Aquí podría hacer algún unfold para ver qué hay que demostrar más claramente?
+    have : S₀ ∈ inter_fin 𝒮 := by
+      unfold inter_fin
+      rw [Set.mem_ofPred]
+      use {S₀}
+      refine ⟨?_,Set.finite_singleton S₀,?_,inter_unitario X S₀⟩
+      · intro S₀' hS₀'
+        rw [pertenece_unitario_sii S₀ S₀'] at hS₀'
+        rw [hS₀']
+        exact hS₀_en_𝒮
+      · unfold Set.Nonempty
+        use S₀
+        --rw [pertenece_unitario_sii S₀ S₀]
+        rfl
+    intro x hxS₀ --Aquí podría hacer algún unfold para ver qué hay que demostrar más claramente?
+    use S₀ --Este use también nos resuelve las dos conjunciones.
+
+#check Set.finite_singleton

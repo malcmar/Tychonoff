@@ -23,12 +23,56 @@ def imagen {A B : Type*} (f : A → B) (S : Set A) : Set B := {b | ∃ (a : A), 
 
 /-! ## Lemas básicos. -/
 
+lemma pertenece_unitario_sii {A : Type*} (a x : A) : x ∈ ({a} : Set A) ↔ x = a := by
+  constructor <;> intro h
+  · exact h     -- x ∈ {a} significa exactamente lo mismo que x = a
+  · exact h
+
+lemma unitario_no_vacio {A : Type*} (a : A) : ({a} : Set A) ≠ ∅ := by
+  intro h
+  have : a ∈ ({a} : Set A) := by trivial
+  rw [h] at this
+  contradiction
+
+/- Observación: hay que especificar ({a} : Set A) para que Lean
+   interprete {a} como un Set, ya que si no, no podría saber si
+   se trata de un Set o de un Finset o un Multiset (otros tipos
+   que usan la misma notación de llaves {} y que representan
+   conjuntos y multiconjuntos, respectivamente).
+-/
+
+lemma inter_unitario (A : Type*) : ∀ (S : Set A), ⋂₀{S} = S := by
+  intro S
+  ext s
+  constructor <;> intro hs
+  · --rw [Set.mem_sInter] at hs
+    specialize hs S
+    apply hs
+    rfl
+  · --rw [Set.mem_sInter]
+    intro S' hS'
+    --rw [pertenece_unitario_sii S S'] at hS'
+    rw [hS']
+    exact hs
+#check inter_unitario
+#check (inter_unitario)
+
+
+
 lemma inter_contenido {X : Type*} {A B C D : Set X} (h1 : A ⊆ B) (h2 : C ⊆ D) : A ∩ C ⊆ B ∩ D := by
   intro x hx
   obtain ⟨hxA,hxB⟩ := hx
   constructor
   · exact h1 hxA
   · exact h2 hxB
+
+lemma union_contenida {X : Type*} {A B C : Set X} (h1 : A ⊆ C) (h2 : B ⊆ C) : A ∪ B ⊆ C := by
+  intro x hAB
+  rcases hAB with hA | hB
+  · exact h1 hA
+  · exact h2 hB
+
+
 
 -- Este es un lema auxiliar. La preimagen de la unión es igual a la unión de las preimágenes.
 lemma union_pre {A B : Type*} (f : A -> B) (F : Set (Set B)) :

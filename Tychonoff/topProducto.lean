@@ -60,7 +60,7 @@ theorem es_subbase_esp_prod [espᵢ : ∀ (i : I), TopologicalSpace (X i)] [I_nv
 -/
 
 @[instance_reducible]
-def espacio_producto [∀ (i : I), TopologicalSpace (X i)] [I_nv : Nonempty I]
+def et_producto [∀ (i : I), TopologicalSpace (X i)] [I_nv : Nonempty I]
   : TopologicalSpace ((i : I) → X i) :=
     et_generado_subbase (subbase_esp_prod X) (es_subbase_esp_prod X)
 
@@ -79,7 +79,7 @@ theorem proyecciones_sobreyectivas : ∀ (i : I), sobreyectiva (proyᵢ X i) := 
 -- el typeclass TopologicalSpace de (j : I) → X j sin tener que explicitarlo?
 -- Poner instance en vez de def en espacio_producto?
 theorem proyecciones_continuas [I_nv : Nonempty I] [espᵢ : ∀ (i : I), TopologicalSpace (X i)] :
-  ∀ (i : I), @continua ((j : I) → X j) (X i) (espacio_producto X) (espᵢ i) (proyᵢ X i) := by
+  ∀ (i : I), @continua ((j : I) → X j) (X i) (et_producto X) (espᵢ i) (proyᵢ X i) := by
   intro i₀
   unfold continua
   intro Aᵢ₀ abierto_Aᵢ₀
@@ -92,7 +92,11 @@ theorem proyecciones_continuas [I_nv : Nonempty I] [espᵢ : ∀ (i : I), Topolo
     use Aᵢ₀
     -- El use ya nos resuelve la conjunción automáticamente.
   -- Hay que demostrar que todo elemento de la subbase es abierto en la topología generada.
-  sorry
+  -- Eso lo hemos hecho en elem_subbase_abierto en el archivo BasesYSubbases.lean
+  --Aquí puedo hacer algún unfold para saber mejor qué hay que demostrar?
+  exact elem_subbase_abierto (subbase_esp_prod X) (es_subbase_esp_prod X) (preimagen (proyᵢ X i₀) Aᵢ₀) preimAᵢ₀_elem_subbase
+  -- Este último exact funciona pero es bastante enrevesado y un poco difícil de leer.
+  --Además, se repite demostración de es_subbase_esp_prod X que ya "se sabía"? Parece ineficiente.
 
 #print Nonempty
 
